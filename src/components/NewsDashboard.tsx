@@ -284,24 +284,60 @@ export function NewsDashboard() {
     pushToast("Cleared all used markers", "info");
   }, [pushToast]);
 
+  const resolveArticleUrlIfNeeded = useCallback(
+    async (article: NewsArticle): Promise<string> => {
+      if (article.isResolved) return article.url;
+      try {
+        const res = await fetch(
+          `/api/resolve?url=${encodeURIComponent(article.url)}`,
+          { cache: "no-store" }
+        );
+        if (res.ok) {
+          const resolved: { url: string; isResolved: boolean } = await res.json();
+          if (resolved.isResolved && resolved.url) {
+            setData((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    articles: prev.articles.map((a) =>
+                      a.id === article.id
+                        ? { ...a, url: resolved.url, isResolved: true }
+                        : a
+                    ),
+                  }
+                : prev
+            );
+            return resolved.url;
+          }
+        }
+      } catch {
+        // Fall back to existing URL
+      }
+      return article.url;
+    },
+    []
+  );
+
   const handleCopyLink = useCallback(
     async (article: NewsArticle) => {
-      const ok = await copyTextToClipboard(article.url);
+      const targetUrl = await resolveArticleUrlIfNeeded(article);
+      const ok = await copyTextToClipboard(targetUrl);
       pushToast(ok ? "Link copied!" : "Failed to copy link", ok ? "success" : "info");
     },
-    [pushToast]
+    [pushToast, resolveArticleUrlIfNeeded]
   );
 
   const handleCopyAll = useCallback(
     async (article: NewsArticle) => {
-      const payload = `${article.title}\n\n${article.summary}\n\nSource: ${article.source}\nURL: ${article.url}`;
+      const targetUrl = await resolveArticleUrlIfNeeded(article);
+      const payload = `${article.title}\n\n${article.summary}\n\nSource: ${article.source}\nURL: ${targetUrl}`;
       const ok = await copyTextToClipboard(payload);
       pushToast(
         ok ? "Copied headline, summary & link!" : "Failed to copy content",
         ok ? "success" : "info"
       );
     },
-    [pushToast]
+    [pushToast, resolveArticleUrlIfNeeded]
   );
 
   const handleSelectSourceFromCard = useCallback(
@@ -607,7 +643,8 @@ export function NewsDashboard() {
                 value={selectedSource}
                 onChange={(e) => setSelectedSource(e.target.value)}
                 aria-label="Filter by news source"
-                className={`max-w-[200px] appearance-none rounded-xl border py-2 pr-7 pl-8 text-xs font-semibold transition-colors focus:border-indigo-400 focus:outline-none ${
+                style={{ WebkitAppearance: "none", appearance: "none" }}
+                className={`max-w-[200px] cursor-pointer appearance-none rounded-xl border py-2 pr-7 pl-8 text-xs font-semibold transition-colors focus:border-indigo-400 focus:outline-none ${
                   selectedSource !== "all"
                     ? "border-indigo-300 bg-indigo-50 text-indigo-700 dark:border-indigo-500/40 dark:bg-indigo-500/15 dark:text-indigo-300"
                     : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700/80"
@@ -622,7 +659,10 @@ export function NewsDashboard() {
                   </option>
                 ))}
               </select>
-              <span className="pointer-events-none absolute right-2.5 text-[10px] text-slate-400 dark:text-slate-500">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-2.5 text-[10px] text-slate-400 dark:text-slate-500"
+              >
                 ▾
               </span>
             </div>
@@ -744,7 +784,13 @@ export function NewsDashboard() {
                 </button>
               )}
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
+              {formattedUpdatedTime && (
+                <span className="inline-flex items-center gap-1 text-slate-500 md:hidden dark:text-slate-400">
+                  <Clock className="h-3.5 w-3.5" />
+                  {formattedUpdatedTime}
+                </span>
+              )}
               <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 {usedCountInCurrentFeed} marked as used

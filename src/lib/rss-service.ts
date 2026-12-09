@@ -6,8 +6,9 @@ import { isGoogleNewsUrl, resolveUrlsInBatch } from "@/lib/url-resolver";
 import { FeedStatus, NewsApiResponse } from "@/types/news";
 
 const CACHE_TTL_MS = 12 * 60 * 1000; // 12 minutes (within 10-15 min requirement)
-const FEED_TIMEOUT_MS = 8500;
-const MAX_ITEMS_PER_FEED = 15;
+const FEED_TIMEOUT_MS = 9000;
+const MAX_ITEMS_DIRECT_FEED = 15;
+const MAX_ITEMS_GNEWS_FEED = 10;
 
 interface RawCustomItem {
   title?: string;
@@ -188,7 +189,8 @@ async function fetchSingleFeed(
 ): Promise<{ items: RankedArticle[]; status: FeedStatus }> {
   try {
     const parsed = await parser.parseURL(feed.url);
-    const rawItems = (parsed.items ?? []).slice(0, MAX_ITEMS_PER_FEED);
+    const limit = feed.isGoogleNews ? MAX_ITEMS_GNEWS_FEED : MAX_ITEMS_DIRECT_FEED;
+    const rawItems = (parsed.items ?? []).slice(0, limit);
 
     const articles: RankedArticle[] = [];
     for (const item of rawItems) {
@@ -286,7 +288,7 @@ async function fetchAndAggregateFresh(): Promise<NewsApiResponse> {
     .map((a) => a.url);
 
   if (googleNewsUrls.length > 0) {
-    const resolvedMap = await resolveUrlsInBatch(googleNewsUrls, 12);
+    const resolvedMap = await resolveUrlsInBatch(googleNewsUrls, 10, 9500);
     for (const article of preDedup.articles) {
       const resolved = resolvedMap.get(article.url);
       if (resolved) {

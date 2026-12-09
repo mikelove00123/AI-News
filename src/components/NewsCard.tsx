@@ -151,6 +151,7 @@ export function NewsCard({
   onCopyAll,
   onSelectSource,
 }: NewsCardProps) {
+  const [imgLoaded, setImgLoaded] = useState(false);
   const [imgError, setImgError] = useState(false);
   const [copiedState, setCopiedState] = useState<"link" | "all" | null>(null);
 
@@ -180,24 +181,28 @@ export function NewsCard({
     >
       {/* Thumbnail */}
       <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
-        {article.thumbnail && !imgError ? (
+        {/* Always-present fallback gradient underneath so loading or blocked images never show blank/broken alt text */}
+        <div
+          className={`flex h-full w-full flex-col items-center justify-center bg-gradient-to-br ${catStyle.gradient} p-4 text-slate-500 dark:text-slate-400`}
+        >
+          <CategoryIcon className="mb-2 h-8 w-8 opacity-60" />
+          <span className="text-xs font-medium tracking-wide uppercase opacity-70">
+            {article.source}
+          </span>
+        </div>
+
+        {article.thumbnail && !imgError && (
           <img
             src={article.thumbnail}
-            alt={article.title}
+            alt=""
             loading="lazy"
             referrerPolicy="no-referrer"
+            onLoad={() => setImgLoaded(true)}
             onError={() => setImgError(true)}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            className={`absolute inset-0 h-full w-full object-cover transition-all duration-300 group-hover:scale-[1.03] ${
+              imgLoaded ? "opacity-100" : "opacity-0"
+            }`}
           />
-        ) : (
-          <div
-            className={`flex h-full w-full flex-col items-center justify-center bg-gradient-to-br ${catStyle.gradient} p-4 text-slate-500 dark:text-slate-400`}
-          >
-            <CategoryIcon className="mb-2 h-8 w-8 opacity-60" />
-            <span className="text-xs font-medium tracking-wide uppercase opacity-70">
-              {article.source}
-            </span>
-          </div>
         )}
 
         {/* Top badges */}

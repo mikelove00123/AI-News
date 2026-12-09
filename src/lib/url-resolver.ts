@@ -50,14 +50,12 @@ function tryDecodeLegacyBase64(articleId: string): string | null {
     const buf = Buffer.from(padded, "base64");
     const latin1 = buf.toString("latin1");
 
-    // Modern opaque tokens start with AU_yqL inside the decoded payload
     if (latin1.includes("AU_yqL")) {
       return null;
     }
 
     const match = latin1.match(/https?:\/\/[^\s\x00-\x1f\x7f-\xff"'<>\\]+/);
     if (match && match[0]) {
-      // Strip trailing protobuf delimiter bytes if any leaked into ASCII range
       const candidate = match[0].replace(/[\u0000-\u001f]+.*$/, "");
       const validated = new URL(candidate);
       if (validated.hostname !== "news.google.com") {
@@ -89,7 +87,6 @@ async function tryBatchExecuteDecode(articleId: string): Promise<string | null> 
       signal: controller.signal,
     });
 
-    // Sometimes Google News redirects straight to the destination
     if (
       pageRes.url &&
       !pageRes.url.includes("news.google.com") &&
@@ -152,7 +149,6 @@ async function tryBatchExecuteDecode(articleId: string): Promise<string | null> 
     }
 
     const batchText = await batchRes.text();
-    // Response contains escaped JSON array: ["garturlres","https://...",1]
     const gartMatch = batchText.match(/garturlres\\",\\"(https?:\/\/[^\\"]+)\\"/);
     if (gartMatch && gartMatch[1]) {
       const decoded = gartMatch[1].replace(/\\u003d/g, "=").replace(/\\u0026/g, "&");
@@ -162,38 +158,6 @@ async function tryBatchExecuteDecode(articleId: string): Promise<string | null> 
       }
     }
 
-    return null;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
-/**
- * Strategy 3: Simple HTTP redirect follow fallback.
- */
-async function tryHttpRedirect(rawUrl: string): Promise<string | null> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), RESOLVE_TIMEOUT_MS);
-
-  try {
-    const res = await fetch(rawUrl, {
-      method: "GET",
-      redirect: "follow",
-      headers: {
-        "User-Agent": BROWSER_USER_AGENT,
-      },
-      signal: controller.signal,
-    });
-
-    if (
-      res.url &&
-      !res.url.includes("news.google.com") &&
-      !res.url.includes("consent.google.com")
-    ) {
-      return res.url;
-    }
     return null;
   } catch {
     return null;
@@ -227,14 +191,12 @@ export async function resolveGoogleNewsUrl(
 
   const articleId = extractArticleId(rawUrl);
   if (articleId) {
-    // Strategy 1: Instant base64 decode for legacy links
     const legacyUrl = tryDecodeLegacyBase64(articleId);
     if (legacyUrl) {
       setCache(rawUrl, { url: legacyUrl, resolved: true, resolvedAt: now });
       return { url: legacyUrl, isResolved: true };
     }
 
-    // Strategy 2: Modern batchexecute decoder
     const batchUrl = await tryBatchExecuteDecode(articleId);
     if (batchUrl) {
       setCache(rawUrl, { url: batchUrl, resolved: true, resolvedAt: now });
@@ -242,27 +204,21 @@ export async function resolveGoogleNewsUrl(
     }
   }
 
-  // Strategy 3: HTTP redirect follow fallback
-  const redirectUrl = await tryHttpRedirect(rawUrl);
-  if (redirectUrl) {
-    setCache(rawUrl, { url: redirectUrl, resolved: true, resolvedAt: now });
-    return { url: redirectUrl, isResolved: true };
-  }
-
-  // Cache failed attempt briefly (don't cache permanently so a retry can succeed)
   return { url: rawUrl, isResolved: false };
 }
 
 export async function resolveUrlsInBatch(
   urls: string[],
-  concurrency = 8
+  concurrency = 10,
+  budgetMs = 9500
 ): Promise<Map<string, { url: string; isResolved: boolean }>> {
   const results = new Map<string, { url: string; isResolved: boolean }>();
   const uniqueUrls = Array.from(new Set(urls));
+  const deadline = Date.now() + budgetMs;
 
   let index = 0;
   async function worker() {
-    while (index < uniqueUrls.length) {
+    while (index < uniqueUrls.length && Date.now() < deadline) {
       const current = uniqueUrls[index++];
       const resolved = await resolveGoogleNewsUrl(current);
       results.set(current, resolved);
