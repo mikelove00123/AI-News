@@ -459,7 +459,7 @@ export function NewsDashboard() {
     <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
       {/* Top Header */}
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md transition-colors dark:border-slate-800/80 dark:bg-slate-900/90">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-[1800px] items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-600/25">
               <Video className="h-5 w-5" />
@@ -534,7 +534,7 @@ export function NewsDashboard() {
         {/* Optional Feed Health Drawer */}
         {showFeedStatus && data && (
           <div className="border-t border-slate-200/80 bg-slate-50/95 px-4 py-3 sm:px-6 lg:px-8 dark:border-slate-800 dark:bg-slate-900/95">
-            <div className="mx-auto max-w-7xl">
+            <div className="mx-auto w-full max-w-[1800px]">
               <div className="mb-2 flex items-center justify-between text-xs">
                 <span className="font-semibold text-slate-700 dark:text-slate-200">
                   RSS Feed Status ({data.articles.length} unique articles,{" "}
@@ -571,7 +571,7 @@ export function NewsDashboard() {
         )}
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-[1800px] px-4 py-6 sm:px-6 lg:px-8">
         {/* Top 5 Daily Engagement Picks */}
         {!loading && data?.topPicks && data.topPicks.length > 0 && (
           <TopPicksSection
@@ -583,8 +583,8 @@ export function NewsDashboard() {
           />
         )}
 
-        {/* Category Tabs */}
-        <div className="no-scrollbar mb-5 flex items-center gap-2 overflow-x-auto pb-1">
+        {/* Category Tabs (wrap cleanly so every category is always visible without clipping) */}
+        <div className="mb-5 flex flex-wrap items-center gap-2">
           {CATEGORY_TABS.map(({ id, label, labelTh, Icon }) => {
             const isActive = activeCategory === id;
             return (
@@ -592,7 +592,7 @@ export function NewsDashboard() {
                 key={id}
                 type="button"
                 onClick={() => setActiveCategory(id)}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm ${
                   isActive
                     ? "bg-indigo-600 text-white shadow-sm shadow-indigo-600/25 dark:bg-indigo-500"
                     : "border border-slate-200/90 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800"
@@ -813,8 +813,8 @@ export function NewsDashboard() {
 
         {/* Loading Grid */}
         {loading ? (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {Array.from({ length: 9 }).map((_, idx) => (
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+            {Array.from({ length: 10 }).map((_, idx) => (
               <SkeletonCard key={idx} />
             ))}
           </div>
@@ -845,7 +845,7 @@ export function NewsDashboard() {
           </div>
         ) : (
           /* News Card Grid */
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
             {filteredArticles.map((article) => (
               <NewsCard
                 key={article.id}

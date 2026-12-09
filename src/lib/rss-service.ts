@@ -157,7 +157,11 @@ function buildSummary(item: RawCustomItem, cleanTitle: string, isGoogleNews?: bo
     (item.content ? stripHtml(item.content) : "") ||
     (item.contentEncoded ? stripHtml(item.contentEncoded) : "");
 
-  const cleaned = stripHtml(raw);
+  const cleaned = stripHtml(raw)
+    .replace(/\s*\[…\]\s*The post\b[\s\S]*$/i, "...")
+    .replace(/\s*\[\.\.\.\]\s*The post\b[\s\S]*$/i, "...")
+    .replace(/\s*The post .* appeared first on .*$/i, "")
+    .trim();
 
   // Google News RSS descriptions often just repeat the headline + source
   if (
