@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  Atom,
   Check,
   CheckCircle2,
   Circle,
@@ -11,7 +12,10 @@ import {
   ExternalLink,
   Flame,
   Globe,
+  HeartPulse,
   Link2,
+  MapPin,
+  TrendingUp,
   Trophy,
 } from "lucide-react";
 import { FeedCategoryId, NewsArticle } from "@/types/news";
@@ -42,6 +46,22 @@ const CATEGORY_STYLES: Record<
     label: "Trending",
     Icon: Flame,
   },
+  thailand: {
+    badge:
+      "bg-white/90 text-sky-700 ring-sky-600/20 dark:bg-slate-900/85 dark:text-sky-300 dark:ring-sky-400/30",
+    gradient:
+      "from-sky-500/15 via-blue-400/10 to-indigo-500/15 dark:from-sky-500/20 dark:via-blue-500/10 dark:to-indigo-500/20",
+    label: "Thailand",
+    Icon: MapPin,
+  },
+  finance: {
+    badge:
+      "bg-white/90 text-teal-700 ring-teal-600/20 dark:bg-slate-900/85 dark:text-teal-300 dark:ring-teal-400/30",
+    gradient:
+      "from-teal-500/15 via-emerald-400/10 to-cyan-500/15 dark:from-teal-500/20 dark:via-emerald-500/10 dark:to-cyan-500/20",
+    label: "Finance",
+    Icon: TrendingUp,
+  },
   "it-tech": {
     badge:
       "bg-white/90 text-indigo-700 ring-indigo-600/20 dark:bg-slate-900/85 dark:text-indigo-300 dark:ring-indigo-400/30",
@@ -49,6 +69,22 @@ const CATEGORY_STYLES: Record<
       "from-indigo-500/15 via-sky-400/10 to-cyan-500/15 dark:from-indigo-500/20 dark:via-sky-500/10 dark:to-cyan-500/20",
     label: "IT & Tech",
     Icon: Cpu,
+  },
+  science: {
+    badge:
+      "bg-white/90 text-violet-700 ring-violet-600/20 dark:bg-slate-900/85 dark:text-violet-300 dark:ring-violet-400/30",
+    gradient:
+      "from-violet-500/15 via-purple-400/10 to-fuchsia-500/15 dark:from-violet-500/20 dark:via-purple-500/10 dark:to-fuchsia-500/20",
+    label: "Science",
+    Icon: Atom,
+  },
+  health: {
+    badge:
+      "bg-white/90 text-pink-700 ring-pink-600/20 dark:bg-slate-900/85 dark:text-pink-300 dark:ring-pink-400/30",
+    gradient:
+      "from-pink-500/15 via-rose-400/10 to-red-500/15 dark:from-pink-500/20 dark:via-rose-500/10 dark:to-red-500/20",
+    label: "Health",
+    Icon: HeartPulse,
   },
   sports: {
     badge:

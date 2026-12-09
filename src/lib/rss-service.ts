@@ -7,7 +7,7 @@ import { FeedStatus, NewsApiResponse } from "@/types/news";
 
 const CACHE_TTL_MS = 12 * 60 * 1000; // 12 minutes (within 10-15 min requirement)
 const FEED_TIMEOUT_MS = 8500;
-const MAX_ITEMS_PER_FEED = 18;
+const MAX_ITEMS_PER_FEED = 15;
 
 interface RawCustomItem {
   title?: string;
@@ -286,7 +286,7 @@ async function fetchAndAggregateFresh(): Promise<NewsApiResponse> {
     .map((a) => a.url);
 
   if (googleNewsUrls.length > 0) {
-    const resolvedMap = await resolveUrlsInBatch(googleNewsUrls, 8);
+    const resolvedMap = await resolveUrlsInBatch(googleNewsUrls, 12);
     for (const article of preDedup.articles) {
       const resolved = resolvedMap.get(article.url);
       if (resolved) {

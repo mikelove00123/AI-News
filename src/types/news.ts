@@ -1,4 +1,13 @@
-export type CategoryId = "all" | "trending" | "it-tech" | "sports" | "politics-world";
+export type CategoryId =
+  | "all"
+  | "trending"
+  | "thailand"
+  | "finance"
+  | "it-tech"
+  | "science"
+  | "health"
+  | "sports"
+  | "politics-world";
 
 export type FeedCategoryId = Exclude<CategoryId, "all">;
 

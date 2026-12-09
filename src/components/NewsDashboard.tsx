@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
+  Atom,
   CheckCircle2,
   Clock,
   Cpu,
@@ -11,13 +12,16 @@ import {
   Filter,
   Flame,
   Globe,
+  HeartPulse,
   LayoutGrid,
+  MapPin,
   Moon,
   Radio,
   RefreshCw,
   RotateCcw,
   Search,
   Sun,
+  TrendingUp,
   Trophy,
   Video,
   X,
@@ -44,7 +48,11 @@ const CATEGORY_TABS: Array<{
 }> = [
   { id: "all", label: "All", labelTh: "ทั้งหมด", Icon: LayoutGrid },
   { id: "trending", label: "Trending", labelTh: "มาแรง", Icon: Flame },
+  { id: "thailand", label: "Thailand", labelTh: "ข่าวเด่นในไทย", Icon: MapPin },
+  { id: "finance", label: "Finance", labelTh: "การเงิน", Icon: TrendingUp },
   { id: "it-tech", label: "IT & Tech", labelTh: "ไอที", Icon: Cpu },
+  { id: "science", label: "Science", labelTh: "วิทยาศาสตร์", Icon: Atom },
+  { id: "health", label: "Health", labelTh: "สุขภาพ", Icon: HeartPulse },
   { id: "sports", label: "Sports", labelTh: "กีฬา", Icon: Trophy },
   {
     id: "politics-world",
@@ -311,7 +319,11 @@ export function NewsDashboard() {
     const counts: Record<CategoryId, number> = {
       all: articles.length,
       trending: 0,
+      thailand: 0,
+      finance: 0,
       "it-tech": 0,
+      science: 0,
+      health: 0,
       sports: 0,
       "politics-world": 0,
     };

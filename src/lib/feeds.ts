@@ -23,10 +23,30 @@ export const CATEGORY_META: Record<
     labelTh: "มาแรง",
     description: "ข่าวเด่นประเด็นร้อนที่กำลังเป็นกระแส",
   },
+  thailand: {
+    label: "Thailand",
+    labelTh: "ข่าวเด่นในไทย",
+    description: "ข่าวสังคม เหตุการณ์สำคัญ และประเด็นเด่นในประเทศไทย",
+  },
+  finance: {
+    label: "Finance",
+    labelTh: "การเงิน",
+    description: "ข่าวเศรษฐกิจ หุ้น ทองคำ การลงทุน และธุรกิจ",
+  },
   "it-tech": {
     label: "IT & Tech",
     labelTh: "ไอทีและเทคโนโลยี",
     description: "ข่าวเทคโนโลยี AI, Gadget และวงการไอที",
+  },
+  science: {
+    label: "Science",
+    labelTh: "วิทยาศาสตร์",
+    description: "ข่าวอวกาศ การค้นพบใหม่ และวิทยาศาสตร์รอบโลก",
+  },
+  health: {
+    label: "Health",
+    labelTh: "สุขภาพ",
+    description: "ข่าวการแพทย์ สุขภาพ โรคภัย และการดูแลตัวเอง",
   },
   sports: {
     label: "Sports",
@@ -65,6 +85,40 @@ export const RSS_FEEDS: FeedConfig[] = [
     priority: 1,
   },
 
+  // Thailand Local
+  {
+    id: "matichon",
+    name: "Matichon",
+    url: "https://www.matichon.co.th/feed",
+    category: "thailand",
+    priority: 4,
+  },
+  {
+    id: "google-news-th-nation",
+    name: "Google News Thai (Thailand)",
+    url: "https://news.google.com/rss/headlines/section/topic/NATION?hl=th&gl=TH&ceid=TH:th",
+    category: "thailand",
+    isGoogleNews: true,
+    priority: 1,
+  },
+
+  // Finance & Business
+  {
+    id: "prachachat",
+    name: "Prachachat",
+    url: "https://www.prachachat.net/feed",
+    category: "finance",
+    priority: 4,
+  },
+  {
+    id: "google-news-th-business",
+    name: "Google News Thai (Finance)",
+    url: "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=th&gl=TH&ceid=TH:th",
+    category: "finance",
+    isGoogleNews: true,
+    priority: 1,
+  },
+
   // IT & Tech
   {
     id: "blognone",
@@ -85,6 +139,33 @@ export const RSS_FEEDS: FeedConfig[] = [
     name: "Google News Thai (Tech)",
     url: "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=th&gl=TH&ceid=TH:th",
     category: "it-tech",
+    isGoogleNews: true,
+    priority: 1,
+  },
+
+  // Science
+  {
+    id: "google-news-th-science",
+    name: "Google News Thai (Science)",
+    url: "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=th&gl=TH&ceid=TH:th",
+    category: "science",
+    isGoogleNews: true,
+    priority: 2,
+  },
+
+  // Health
+  {
+    id: "hfocus",
+    name: "Hfocus",
+    url: "https://www.hfocus.org/rss.xml",
+    category: "health",
+    priority: 4,
+  },
+  {
+    id: "google-news-th-health",
+    name: "Google News Thai (Health)",
+    url: "https://news.google.com/rss/headlines/section/topic/HEALTH?hl=th&gl=TH&ceid=TH:th",
+    category: "health",
     isGoogleNews: true,
     priority: 1,
   },
