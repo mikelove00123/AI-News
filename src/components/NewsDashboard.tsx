@@ -655,8 +655,7 @@ export function NewsDashboard() {
                 value={selectedSource}
                 onChange={(e) => setSelectedSource(e.target.value)}
                 aria-label="Filter by news source"
-                style={{ WebkitAppearance: "none", appearance: "none" }}
-                className={`max-w-[200px] cursor-pointer appearance-none rounded-xl border py-2 pr-7 pl-8 text-xs font-semibold transition-colors focus:border-indigo-400 focus:outline-none ${
+                className={`max-w-[200px] cursor-pointer rounded-xl border py-2 pr-3 pl-8 text-xs font-semibold transition-colors focus:border-indigo-400 focus:outline-none ${
                   selectedSource !== "all"
                     ? "border-indigo-300 bg-indigo-50 text-indigo-700 dark:border-indigo-500/40 dark:bg-indigo-500/15 dark:text-indigo-300"
                     : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700/80"
@@ -671,12 +670,6 @@ export function NewsDashboard() {
                   </option>
                 ))}
               </select>
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute right-2.5 text-[10px] text-slate-400 dark:text-slate-500"
-              >
-                ▾
-              </span>
             </div>
 
             {/* Time Filter */}

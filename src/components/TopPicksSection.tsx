@@ -72,7 +72,7 @@ export function TopPicksSection({
         <button
           type="button"
           onClick={() => setCollapsed((prev) => !prev)}
-          className="inline-flex items-center gap-1 rounded-xl border border-slate-200/80 bg-white/80 px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-white hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800"
+          className="inline-flex items-center gap-1 rounded-xl border border-slate-200/80 bg-white/80 px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-white hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
         >
           <span>{collapsed ? "แสดง Top 5" : "ซ่อนชั่วคราว"}</span>
           {collapsed ? (
