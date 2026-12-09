@@ -26,6 +26,15 @@ export interface NewsArticle {
   category: FeedCategoryId;
   publishedAt: string; // ISO string
   thumbnail: string | null;
+  buzzCount?: number; // Number of feeds/sources covering this story
+  inTrendingFeed?: boolean; // Appeared in Google News Top / Trending feeds
+}
+
+export interface TopPickArticle {
+  article: NewsArticle;
+  rank: number;
+  engagementScore: number; // 0 - 100
+  reasons: string[]; // Short Thai badges explaining why it scored high
 }
 
 export interface FeedStatus {
@@ -39,6 +48,7 @@ export interface FeedStatus {
 
 export interface NewsApiResponse {
   articles: NewsArticle[];
+  topPicks: TopPickArticle[];
   cached: boolean;
   fetchedAt: string;
   cacheExpiresAt: string;

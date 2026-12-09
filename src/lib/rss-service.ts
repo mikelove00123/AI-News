@@ -2,6 +2,7 @@ import crypto from "crypto";
 import Parser from "rss-parser";
 import { RSS_FEEDS, FeedConfig } from "@/lib/feeds";
 import { deduplicateArticles, RankedArticle } from "@/lib/dedupe";
+import { selectTop5EngagementPicks } from "@/lib/top-picks";
 import { isGoogleNewsUrl, resolveUrlsInBatch } from "@/lib/url-resolver";
 import { FeedStatus, NewsApiResponse } from "@/types/news";
 
@@ -223,6 +224,7 @@ async function fetchSingleFeed(
         publishedAt,
         thumbnail,
         priority: feed.priority,
+        inTrendingFeed: feed.category === "trending",
       });
     }
 
@@ -308,9 +310,11 @@ async function fetchAndAggregateFresh(): Promise<NewsApiResponse> {
 
   const now = new Date();
   const expiresAt = new Date(now.getTime() + CACHE_TTL_MS);
+  const topPicks = selectTop5EngagementPicks(finalDedup.articles);
 
   const payload: NewsApiResponse = {
     articles: finalDedup.articles,
+    topPicks,
     cached: false,
     fetchedAt: now.toISOString(),
     cacheExpiresAt: expiresAt.toISOString(),

@@ -34,6 +34,7 @@ import {
   UsedDisplayMode,
 } from "@/types/news";
 import { NewsCard } from "@/components/NewsCard";
+import { TopPicksSection } from "@/components/TopPicksSection";
 import { ToastContainer, ToastMessage } from "@/components/Toast";
 
 const USED_STORAGE_KEY = "thai-news-studio:used-articles:v1";
@@ -571,6 +572,17 @@ export function NewsDashboard() {
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        {/* Top 5 Daily Engagement Picks */}
+        {!loading && data?.topPicks && data.topPicks.length > 0 && (
+          <TopPicksSection
+            picks={data.topPicks}
+            usedIds={usedIds}
+            onToggleUsed={toggleUsed}
+            onCopyLink={handleCopyLink}
+            onCopyAll={handleCopyAll}
+          />
+        )}
+
         {/* Category Tabs */}
         <div className="no-scrollbar mb-5 flex items-center gap-2 overflow-x-auto pb-1">
           {CATEGORY_TABS.map(({ id, label, labelTh, Icon }) => {

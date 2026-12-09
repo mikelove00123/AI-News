@@ -48,7 +48,6 @@ function jaccardSimilarity(a: Set<string>, b: Set<string>): number {
 function canonicalUrl(rawUrl: string): string {
   try {
     const parsed = new URL(rawUrl);
-    // Strip common tracking query params
     for (const key of Array.from(parsed.searchParams.keys())) {
       if (key.startsWith("utm_") || key === "fbclid" || key === "ref") {
         parsed.searchParams.delete(key);
@@ -68,62 +67,82 @@ function scoreArticle(article: RankedArticle): number {
   return score;
 }
 
+interface KeptEntry {
+  article: NewsArticle;
+  trigrams: Set<string>;
+  sources: Set<string>;
+}
+
 /**
  * Deduplicate articles across sources by exact canonical URL, exact normalized headline,
- * and fuzzy Thai trigram similarity (>= 0.65). Keeps the higher-quality article.
+ * and fuzzy Thai trigram similarity (>= 0.60). Keeps the higher-quality article and
+ * tracks `buzzCount` (how many distinct sources/feeds are covering the same story)
+ * to power the Engagement Ranking Engine.
  */
 export function deduplicateArticles(items: RankedArticle[]): {
   articles: NewsArticle[];
   duplicatesRemoved: number;
 } {
-  // Sort best-quality candidates first so direct sources with thumbnails win
   const sorted = [...items].sort((a, b) => {
     const scoreDiff = scoreArticle(b) - scoreArticle(a);
     if (scoreDiff !== 0) return scoreDiff;
     return new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
   });
 
-  const seenUrls = new Set<string>();
-  const seenNormalized = new Set<string>();
-  const keptTrigrams: Set<string>[] = [];
-  const kept: NewsArticle[] = [];
+  const urlToEntry = new Map<string, KeptEntry>();
+  const titleToEntry = new Map<string, KeptEntry>();
+  const keptEntries: KeptEntry[] = [];
 
   for (const item of sorted) {
     const canonUrl = canonicalUrl(item.url);
     const normTitle = normalizeHeadline(item.title);
-
-    if (seenUrls.has(canonUrl)) {
-      continue;
-    }
-
-    if (normTitle.length > 0 && seenNormalized.has(normTitle)) {
-      continue;
-    }
-
     const trigrams = buildTrigrams(normTitle);
-    let isNearDuplicate = false;
-    for (const existing of keptTrigrams) {
-      if (jaccardSimilarity(trigrams, existing) >= 0.65) {
-        isNearDuplicate = true;
-        break;
+
+    let matchedEntry: KeptEntry | undefined =
+      urlToEntry.get(canonUrl) ||
+      (normTitle.length > 0 ? titleToEntry.get(normTitle) : undefined);
+
+    if (!matchedEntry && trigrams.size > 0) {
+      for (const existing of keptEntries) {
+        if (jaccardSimilarity(trigrams, existing.trigrams) >= 0.6) {
+          matchedEntry = existing;
+          break;
+        }
       }
     }
 
-    if (isNearDuplicate) {
+    if (matchedEntry) {
+      // Increment cross-source buzz signal when multiple feeds cover the same story
+      matchedEntry.sources.add(item.source);
+      matchedEntry.article.buzzCount = Math.max(
+        matchedEntry.article.buzzCount ?? 1,
+        matchedEntry.sources.size,
+        (matchedEntry.article.buzzCount ?? 1) + (item.buzzCount ? item.buzzCount - 1 : 0)
+      );
+      if (item.inTrendingFeed) {
+        matchedEntry.article.inTrendingFeed = true;
+      }
       continue;
     }
 
-    seenUrls.add(canonUrl);
-    if (normTitle.length > 0) {
-      seenNormalized.add(normTitle);
-      keptTrigrams.push(trigrams);
-    }
-
     const { priority: _priority, ...cleanArticle } = item;
-    kept.push(cleanArticle);
+    const sources = new Set<string>([cleanArticle.source]);
+    cleanArticle.buzzCount = Math.max(cleanArticle.buzzCount ?? 1, 1);
+
+    const entry: KeptEntry = {
+      article: cleanArticle,
+      trigrams,
+      sources,
+    };
+
+    urlToEntry.set(canonUrl, entry);
+    if (normTitle.length > 0) {
+      titleToEntry.set(normTitle, entry);
+    }
+    keptEntries.push(entry);
   }
 
-  // Final sort by newest publish date first
+  const kept = keptEntries.map((e) => e.article);
   kept.sort(
     (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
   );

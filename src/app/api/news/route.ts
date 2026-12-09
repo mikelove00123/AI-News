@@ -26,6 +26,7 @@ export async function GET(request: NextRequest) {
       {
         error: "Failed to fetch news feeds. Please try again.",
         articles: [],
+        topPicks: [],
         cached: false,
         fetchedAt: new Date().toISOString(),
         cacheExpiresAt: new Date().toISOString(),
