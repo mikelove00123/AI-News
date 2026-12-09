@@ -22,6 +22,7 @@ interface NewsCardProps {
   onToggleUsed: (id: string) => void;
   onCopyLink: (article: NewsArticle) => void;
   onCopyAll: (article: NewsArticle) => void;
+  onSelectSource?: (source: string) => void;
 }
 
 const CATEGORY_STYLES: Record<
@@ -34,26 +35,34 @@ const CATEGORY_STYLES: Record<
   }
 > = {
   trending: {
-    badge: "bg-rose-50 text-rose-700 ring-rose-600/20",
-    gradient: "from-rose-500/15 via-orange-400/10 to-amber-500/15",
+    badge:
+      "bg-white/90 text-rose-700 ring-rose-600/20 dark:bg-slate-900/85 dark:text-rose-300 dark:ring-rose-400/30",
+    gradient:
+      "from-rose-500/15 via-orange-400/10 to-amber-500/15 dark:from-rose-500/20 dark:via-orange-500/10 dark:to-amber-500/20",
     label: "Trending",
     Icon: Flame,
   },
   "it-tech": {
-    badge: "bg-indigo-50 text-indigo-700 ring-indigo-600/20",
-    gradient: "from-indigo-500/15 via-sky-400/10 to-cyan-500/15",
+    badge:
+      "bg-white/90 text-indigo-700 ring-indigo-600/20 dark:bg-slate-900/85 dark:text-indigo-300 dark:ring-indigo-400/30",
+    gradient:
+      "from-indigo-500/15 via-sky-400/10 to-cyan-500/15 dark:from-indigo-500/20 dark:via-sky-500/10 dark:to-cyan-500/20",
     label: "IT & Tech",
     Icon: Cpu,
   },
   sports: {
-    badge: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-    gradient: "from-emerald-500/15 via-teal-400/10 to-lime-500/15",
+    badge:
+      "bg-white/90 text-emerald-700 ring-emerald-600/20 dark:bg-slate-900/85 dark:text-emerald-300 dark:ring-emerald-400/30",
+    gradient:
+      "from-emerald-500/15 via-teal-400/10 to-lime-500/15 dark:from-emerald-500/20 dark:via-teal-500/10 dark:to-lime-500/20",
     label: "Sports",
     Icon: Trophy,
   },
   "politics-world": {
-    badge: "bg-amber-50 text-amber-800 ring-amber-600/20",
-    gradient: "from-amber-500/15 via-yellow-400/10 to-orange-500/15",
+    badge:
+      "bg-white/90 text-amber-800 ring-amber-600/20 dark:bg-slate-900/85 dark:text-amber-300 dark:ring-amber-400/30",
+    gradient:
+      "from-amber-500/15 via-yellow-400/10 to-orange-500/15 dark:from-amber-500/20 dark:via-yellow-500/10 dark:to-orange-500/20",
     label: "Politics & World",
     Icon: Globe,
   },
@@ -104,6 +113,7 @@ export function NewsCard({
   onToggleUsed,
   onCopyLink,
   onCopyAll,
+  onSelectSource,
 }: NewsCardProps) {
   const [imgError, setImgError] = useState(false);
   const [copiedState, setCopiedState] = useState<"link" | "all" | null>(null);
@@ -126,14 +136,14 @@ export function NewsCard({
 
   return (
     <article
-      className={`group flex flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-200 ${
+      className={`group flex flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-200 dark:bg-slate-900 ${
         isUsed
-          ? "border-slate-200/80 opacity-55 grayscale-[35%] hover:opacity-85"
-          : "border-slate-200/90 shadow-sm hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md hover:shadow-slate-200/60"
+          ? "border-slate-200/80 opacity-55 grayscale-[35%] hover:opacity-85 dark:border-slate-800/80"
+          : "border-slate-200/90 shadow-sm hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md hover:shadow-slate-200/60 dark:border-slate-800 dark:shadow-none dark:hover:border-indigo-500/40 dark:hover:shadow-lg dark:hover:shadow-black/30"
       }`}
     >
       {/* Thumbnail */}
-      <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100">
+      <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
         {article.thumbnail && !imgError ? (
           <img
             src={article.thumbnail}
@@ -145,7 +155,7 @@ export function NewsCard({
           />
         ) : (
           <div
-            className={`flex h-full w-full flex-col items-center justify-center bg-gradient-to-br ${catStyle.gradient} p-4 text-slate-500`}
+            className={`flex h-full w-full flex-col items-center justify-center bg-gradient-to-br ${catStyle.gradient} p-4 text-slate-500 dark:text-slate-400`}
           >
             <CategoryIcon className="mb-2 h-8 w-8 opacity-60" />
             <span className="text-xs font-medium tracking-wide uppercase opacity-70">
@@ -157,7 +167,7 @@ export function NewsCard({
         {/* Top badges */}
         <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
           <span
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 backdrop-blur-md ${catStyle.badge} bg-white/90`}
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 backdrop-blur-md ${catStyle.badge}`}
           >
             <CategoryIcon className="h-3 w-3" />
             {catStyle.label}
@@ -166,7 +176,7 @@ export function NewsCard({
 
         {/* Used badge */}
         {isUsed && (
-          <div className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-slate-900/85 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 backdrop-blur-md">
+          <div className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-slate-900/85 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 backdrop-blur-md dark:bg-emerald-950/90 dark:ring-1 dark:ring-emerald-400/30">
             <CheckCircle2 className="h-3 w-3" />
             Used
           </div>
@@ -176,14 +186,25 @@ export function NewsCard({
       {/* Content */}
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         {/* Source & Publish Time */}
-        <div className="mb-2.5 flex items-center justify-between gap-2 text-xs text-slate-500">
+        <div className="mb-2.5 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className="truncate font-semibold text-slate-700">
-              {article.source}
-            </span>
+            {onSelectSource ? (
+              <button
+                type="button"
+                onClick={() => onSelectSource(article.source)}
+                className="truncate font-semibold text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-200 dark:hover:text-indigo-400"
+                title={`Filter by ${article.source}`}
+              >
+                {article.source}
+              </button>
+            ) : (
+              <span className="truncate font-semibold text-slate-700 dark:text-slate-200">
+                {article.source}
+              </span>
+            )}
             {domain && domain !== "news.google.com" && (
               <span
-                className="hidden truncate rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 sm:inline-block"
+                className="hidden truncate rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 sm:inline-block dark:bg-slate-800 dark:text-slate-400"
                 title={`Direct destination URL: ${article.url}`}
               >
                 {domain}
@@ -193,37 +214,37 @@ export function NewsCard({
           <time
             dateTime={article.publishedAt}
             title={formatFullDateThai(article.publishedAt)}
-            className="inline-flex shrink-0 items-center gap-1 text-slate-500"
+            className="inline-flex shrink-0 items-center gap-1 text-slate-500 dark:text-slate-400"
           >
-            <Clock className="h-3.5 w-3.5 text-slate-400" />
+            <Clock className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
             {formatRelativeTimeThai(article.publishedAt)}
           </time>
         </div>
 
         {/* Headline */}
-        <h2 className="mb-2 line-clamp-2 text-[16px] leading-snug font-bold text-slate-900 transition-colors group-hover:text-indigo-700">
+        <h2 className="mb-2 line-clamp-2 text-[16px] leading-snug font-bold text-slate-900 transition-colors group-hover:text-indigo-700 dark:text-slate-100 dark:group-hover:text-indigo-400">
           <a
             href={article.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="focus:outline-none focus:underline"
+            className="focus:underline focus:outline-none"
           >
             {article.title}
           </a>
         </h2>
 
         {/* 1-2 line summary */}
-        <p className="mb-4 line-clamp-2 flex-1 text-sm leading-relaxed text-slate-600">
+        <p className="mb-4 line-clamp-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
           {article.summary}
         </p>
 
         {/* Action Buttons */}
-        <div className="mt-auto grid grid-cols-2 gap-2 border-t border-slate-100 pt-3.5">
+        <div className="mt-auto grid grid-cols-2 gap-2 border-t border-slate-100 pt-3.5 dark:border-slate-800">
           <a
             href={article.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:hover:text-white"
           >
             <ExternalLink className="h-3.5 w-3.5" />
             Read Original
@@ -235,7 +256,7 @@ export function NewsCard({
             className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
               copiedState === "link"
                 ? "bg-emerald-600 text-white"
-                : "bg-indigo-600 text-white hover:bg-indigo-700"
+                : "bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600"
             }`}
           >
             {copiedState === "link" ? (
@@ -251,8 +272,8 @@ export function NewsCard({
             onClick={handleCopyAll}
             className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
               copiedState === "all"
-                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                : "border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-200 hover:bg-indigo-50/70 hover:text-indigo-700"
+                ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
+                : "border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-200 hover:bg-indigo-50/70 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-300 dark:hover:border-indigo-500/40 dark:hover:bg-indigo-500/15 dark:hover:text-indigo-300"
             }`}
           >
             {copiedState === "all" ? (
@@ -269,8 +290,8 @@ export function NewsCard({
             aria-pressed={isUsed}
             className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
               isUsed
-                ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25"
+                : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:hover:text-white"
             }`}
           >
             {isUsed ? (

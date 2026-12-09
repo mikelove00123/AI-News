@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --font-sans: "Noto Sans Thai", "Inter", "Leelawadee UI", "Tahoma", ui-sans-serif, system-ui, sans-serif;
 }
